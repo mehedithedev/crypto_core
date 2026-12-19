@@ -33,6 +33,28 @@ public enum SecureEnclaveKeys {
             compactRepresentable: true, accessControl: access, authenticationContext: authenticationContext)
     }
 
+    /// This device only, no biometric. Used only together with the passphrase, so a level 3 owner
+    /// can re-enroll after adding a new face (owner decision Dec 18, 2026). It still never leaves
+    /// this phone's Secure Enclave, so a copied vault cannot be attacked off the phone.
+    // https://developer.apple.com/documentation/security/secaccesscontrolcreatewithflags(_:_:_:_:)
+    // https://developer.apple.com/documentation/security/ksecattraccessiblewhenunlockedthisdeviceonly
+    // https://developer.apple.com/documentation/security/secaccesscontrolcreateflags/privatekeyusage
+    // https://developer.apple.com/documentation/cryptokit/secureenclave/p256/keyagreement/privatekey/init(compactrepresentable:accesscontrol:authenticationcontext:)
+    public static func makeDeviceOnlyKey() throws -> SecureEnclave.P256.KeyAgreement.PrivateKey {
+        var error: Unmanaged<CFError>?
+        guard let access = SecAccessControlCreateWithFlags(
+            nil,
+            kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            [.privateKeyUsage],
+            &error
+        ) else {
+            if let error { throw error.takeRetainedValue() }
+            throw VaultError.invalidArgument
+        }
+        return try SecureEnclave.P256.KeyAgreement.PrivateKey(
+            compactRepresentable: true, accessControl: access, authenticationContext: nil)
+    }
+
     /// `dataRepresentation` is an opaque handle that only this phone's Secure Enclave can use.
     // https://developer.apple.com/documentation/cryptokit/secureenclave/p256/keyagreement/privatekey/init(datarepresentation:authenticationcontext:)
     public static func loadKey(
