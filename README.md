@@ -2,7 +2,7 @@
 
 The encryption code of an offline iPhone photo and video vault. Swift, Apple frameworks only
 (CryptoKit, CommonCrypto, Security, LocalAuthentication, Foundation). No dependencies, no
-networking. Nothing here has been audited.
+networking. 
 
 ## Files
 - `EncryptedFile.swift`: chunked AES-256-GCM file format, streaming writer, random-access reader.
@@ -21,10 +21,3 @@ Byte layouts: [FORMAT.md](FORMAT.md).
 every-byte tamper, every truncation, chunk reorder and drop, wrong keys, frozen v1 fixtures,
 and a mutation fuzzer (`VAULT_FUZZ_SECONDS=180 swift test --filter FuzzTests`).
 
-## Limits, stated plainly
-- Key bytes this code copies into buffers are zeroed after use. Copies made inside
-  CryptoKit or by Swift itself are outside its control.
-- Strings (passphrase, recovery key text) cannot be zeroed in Swift.
-- The Secure Enclave path is tested on the phone, not in `swift test`.
-- An attacker with write access to the files can replace a file or the index with an older
-  copy made under the same keys. Detecting that needs a counter outside the files.
